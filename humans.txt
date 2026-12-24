@@ -1,0 +1,13 @@
+/* TEAM */
+  Developer / Designer: GeoNome
+  Site: https://terremoth.github.io/geonome/
+
+/* THANKS */
+  Generated with PWA Maker
+  https://github.com/
+
+/* SITE */
+  Last update: 2026-12-24
+  Language: pt
+  Standards: HTML5, CSS3, Service Worker, Web App Manifest
+  Components: Progressive Web App (PWA)
