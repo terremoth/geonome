@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoNome — Quantos países do mundo você conhece?</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/7.2.3/css/flag-icons.min.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230ea5c0'/%3E%3Cpath d='M4 12h24M4 20h24M16 1v30' stroke='%2304222b' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+<button id="themeBtn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">🌙</button>
+
+<div class="app">
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <section id="setup">
+    <div class="text-center mb-4 mt-3">
+      <h1 class="brand display-5 mb-1">Geo<span class="dot">Nome</span></h1>
+      <p class="muted mb-0">Quantos países do mundo você conhece? Escreva os nomes e veja cada um surgir no mapa.</p>
+    </div>
+
+    <div class="card-glass p-3 p-md-4 mx-auto" style="max-width:880px">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0">Configurações da partida</h2>
+        <span class="badge badge-soft" id="poolInfo">200 países</span>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="opt w-100" for="cfgTotalErrors">
+            <div>
+              <div class="opt-title">Erros máximos no total</div>
+              <div class="opt-sub">0 = sem limite. Ao atingir o limite, a partida termina.</div>
+            </div>
+          </label>
+          <input class="form-control mt-2" type="number" id="cfgTotalErrors" min="0" step="1" value="0">
+        </div>
+
+        <div class="col-md-6">
+          <label class="opt w-100" for="cfgAttemptErrors">
+            <div>
+              <div class="opt-title">Erros máximos por tentativa</div>
+              <div class="opt-sub">Zera a cada país acertado. 0 = sem limite.</div>
+            </div>
+          </label>
+          <input class="form-control mt-2" type="number" id="cfgAttemptErrors" min="0" step="1" value="0">
+        </div>
+
+        <div class="col-md-6">
+          <label class="opt w-100" for="cfgBorders">
+            <input class="form-check-input" type="checkbox" id="cfgBorders">
+            <div>
+              <div class="opt-title">Bordas dos países</div>
+              <div class="opt-sub">Mostra os contornos de todos os países para ajudar.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="col-md-6">
+          <label class="opt w-100" for="cfgFlags">
+            <input class="form-check-input" type="checkbox" id="cfgFlags" checked>
+            <div>
+              <div class="opt-title">Bandeiras na lista</div>
+              <div class="opt-sub">Ícone da bandeira ao lado do país acertado (flag-icons).</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="col-md-6">
+          <label class="opt w-100" for="cfgGroupList">
+            <input class="form-check-input" type="checkbox" id="cfgGroupList" checked>
+            <div>
+              <div class="opt-title">Agrupar acertados por continente</div>
+              <div class="opt-sub">Os países acertados aparecem dentro do continente.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="col-md-6">
+          <label class="opt w-100" for="cfgGroupCounters">
+            <input class="form-check-input" type="checkbox" id="cfgGroupCounters" checked>
+            <div>
+              <div class="opt-title">Contadores por continente</div>
+              <div class="opt-sub">Total de países e quantos faltam em cada continente.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="col-12">
+          <label class="opt w-100" for="cfgTimer">
+            <input class="form-check-input" type="checkbox" id="cfgTimer">
+            <div>
+              <div class="opt-title">Tempo total</div>
+              <div class="opt-sub">Mínimo de 3 minutos. Ao acabar o tempo, a partida termina.</div>
+            </div>
+          </label>
+          <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
+            <div class="input-group time-group" style="max-width:470px;flex-wrap:nowrap">
+              <span class="input-group-text">Tempo</span>
+              <input class="form-control" type="number" id="cfgHours" min="0" max="23" step="1" value="0" aria-label="horas">
+              <span class="input-group-text">h</span>
+              <input class="form-control" type="number" id="cfgMinutes" min="0" max="59" step="1" value="5" aria-label="minutos">
+              <span class="input-group-text">min</span>
+              <input class="form-control" type="number" id="cfgSeconds" min="0" max="59" step="1" value="0" aria-label="segundos">
+              <span class="input-group-text">s</span>
+            </div>
+            <span class="soft" id="timerHint"></span>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="opt w-100">
+            <div class="flex-grow-1">
+              <div class="opt-title"><label for="cfgProj" style="cursor:pointer">Projeção do mapa</label></div>
+              <div class="opt-sub">Pode ser trocada ao vivo durante a partida, no canto do mapa.</div>
+            </div>
+            <select class="form-select proj-select" id="cfgProj" aria-label="Projeção do mapa">
+              <option value="mercator">Mercator</option>
+              <option value="globe">Globo (ortográfica)</option>
+              <option value="mollweide">Mollweide</option>
+              <option value="equalearth">Equal Earth</option>
+              <option value="equirect">Equiretangular</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="setupAlert" class="alert alert-soft d-none mt-3 py-2 mb-0"></div>
+
+      <div class="d-flex align-items-center gap-3 mt-4 flex-wrap">
+        <button class="btn btn-accent btn-lg px-4" id="startBtn">Começar a jogar</button>
+        <span class="soft" id="loadState">Carregando mapa-múndi…</span>
+      </div>
+
+      <hr class="my-4" style="border-color:var(--line)">
+      <p class="muted mb-0" id="howToPlay">
+        <strong>Como jogar:</strong> digite o nome de um país e pressione <kbd>Enter</kbd>.
+        O jogo entende o nome em <strong>português ou em inglês</strong> e ignora acentos,
+        maiúsculas/minúsculas, espaços, hífens e apóstrofos — então escrever tudo junto, separado,
+        em caixa alta ou com acentuação diferente dá no mesmo. Também valem as formas curtas e as
+        variações de grafia mais usadas nos dois idiomas.
+        Use o <strong>scroll</strong> para dar zoom e <strong>arraste</strong> para mover o mapa
+        (no Globo, arrastar gira o planeta).
+        O placar tem <strong><span id="howMany">200</span> países e nações</strong>: os Estados-membros da ONU
+        (um deles entra dividido nas suas quatro nações constituintes, cobradas uma a uma — digitar o
+        nome do Estado inteiro não vale) mais quatro entidades internacionalmente reconhecidas: dois
+        observadores da ONU e dois Estados com reconhecimento limitado. Um território do extremo sul
+        do planeta aparece sempre no mapa como referência, mas não pontua. Digitar o nome de um lugar
+        que não está nessa lista conta como erro.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section id="game">
+    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3 mt-2">
+      <div class="d-flex align-items-baseline gap-2">
+        <h1 class="brand h3 mb-0">Geo<span class="dot">Nome</span></h1>
+        <span class="muted">Mapa-múndi</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap" id="statsBar">
+        <div class="stat"><span class="k">Pontos</span><span class="v" id="statScore">0</span></div>
+        <div class="stat"><span class="k">Faltam</span><span class="v" id="statMissing">200</span></div>
+        <div class="stat" id="statErrTotalWrap"><span class="k">Erros</span><span class="v" id="statErrTotal">0</span></div>
+        <div class="stat d-none" id="statErrAttemptWrap"><span class="k">Erros seguidos</span><span class="v" id="statErrAttempt">0</span></div>
+        <div class="stat d-none" id="statTimeWrap"><span class="k">Tempo</span><span class="v" id="statTime">00:00</span></div>
+      </div>
+    </div>
+
+    <div class="card-glass p-2 p-md-3 mb-3">
+      <div class="guess-row">
+        <div class="input-group input-group-lg">
+          <input class="form-control" id="guessInput" type="text" autocomplete="off" autocorrect="off"
+                 autocapitalize="off" spellcheck="false" placeholder="Digite o nome de um país…"
+                 aria-label="Nome do país">
+          <button class="btn btn-accent px-4" id="guessBtn" type="button">Enviar</button>
+        </div>
+      </div>
+      <div class="feedback mt-2 px-1" id="feedback" aria-live="polite"></div>
+      <div class="progress mt-2" style="height:6px">
+        <div class="progress-bar" id="progressBar" style="width:0%;background:linear-gradient(90deg,#22d3ee,#34d399)"></div>
+      </div>
+    </div>
+
+    <div class="map-toolbar mb-2">
+      <label for="projSelect" class="mb-0">Projeção do mapa</label>
+      <select class="form-select proj-select" id="projSelect" aria-label="Projeção do mapa">
+        <option value="mercator">Mercator</option>
+        <option value="globe">Globo (ortográfica)</option>
+        <option value="mollweide">Mollweide</option>
+        <option value="equalearth">Equal Earth</option>
+        <option value="equirect">Equiretangular</option>
+      </select>
+      <span class="muted" id="projNote">pode trocar a qualquer momento</span>
+    </div>
+
+    <div class="canvas-wrap mb-3">
+      <canvas id="mapCanvas"></canvas>
+      <div class="zoom-ctrl">
+        <button type="button" id="zoomIn" title="Aumentar zoom">+</button>
+        <button type="button" id="zoomOut" title="Diminuir zoom">−</button>
+        <button type="button" id="zoomReset" title="Ver o mundo todo">⟲</button>
+      </div>
+      <div class="map-hint" id="mapHint">scroll = zoom · arraste = mover</div>
+      <div class="map-state" id="mapState" style="display:none"></div>
+      <div id="tooltip"></div>
+    </div>
+
+    <div class="card-glass p-3">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0">Países encontrados <span class="muted fw-normal" id="listCount">(0 de 200)</span></h2>
+        <button class="btn btn-outline-soft" id="backBtn" type="button">Voltar às configurações</button>
+      </div>
+      <div id="listWrap"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ GAME OVER OVERLAY ============ -->
+<div id="overlay">
+  <div class="card-glass overlay-card">
+    <div class="text-center">
+      <div class="display-6 mb-2" id="ovIcon">🎉</div>
+      <h2 class="h3 mb-1" id="ovTitle">Fim de jogo</h2>
+      <p class="muted mb-3" id="ovSub"></p>
+    </div>
+    <div class="row g-2 text-center mb-3" id="ovStats"></div>
+    <div id="ovMissingWrap" class="d-none mb-3">
+      <div class="muted mb-2" id="ovMissingTitle">Países que faltaram:</div>
+      <div class="miss-list" id="ovMissing"></div>
+    </div>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <button class="btn btn-accent px-4" id="ovAgain">Jogar de novo</button>
+      <button class="btn btn-outline-soft" id="ovConfig">Mudar configurações</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
